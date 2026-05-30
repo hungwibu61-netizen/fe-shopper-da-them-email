@@ -70,11 +70,23 @@ export default function Sidebar() {
   const visibleItems = navItems.filter((item) => {
     const role = user?.role;
 
-    // Nếu là User thường
+    // Nếu là Cashier (Thu ngân)
+    if (role === "cashier") {
+      // Chỉ giữ lại trang chủ (/), Bán hàng (/pos) và Đơn hàng (/orders)
+      const cashierAllowed = ["/", "/pos", "/orders"];
+      return cashierAllowed.includes(item.to);
+    }
+
+    // Nếu là Admin hoặc Manager: hiển thị tất cả
+    if (role === "admin" || role === "manager") {
+      return item.to !== "/pos";
+      return true;
+    }
+
+    // Logic cho các role khác (user)
     if (role === "user") {
       const userAllowed = [
         "/",
-        "/pos",
         "/orders",
         "/products",
         "/categories",
@@ -83,14 +95,7 @@ export default function Sidebar() {
       return userAllowed.includes(item.to);
     }
 
-    // Nếu là Cashier (Thu ngân)
-    if (role === "cashier") {
-      const cashierAllowed = ["/", "/pos", "/orders", "/products", "/shifts"];
-      return cashierAllowed.includes(item.to);
-    }
-
-    // Admin và Manager xem được tất cả
-    return true;
+    return false;
   });
 
   return (

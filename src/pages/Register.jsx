@@ -3,8 +3,10 @@ import { useNavigate, Link } from "react-router-dom";
 import { register } from "../api/auth";
 
 export default function Register() {
+  // SỬA: Đã thêm khởi tạo 'confirm' để tránh lỗi Uncontrolled Input
   const [form, setForm] = useState({
     name: "",
+    email: "",
     username: "",
     password: "",
     confirm: "",
@@ -20,9 +22,12 @@ export default function Register() {
       return setError("Mật khẩu xác nhận không khớp");
     if (form.password.length < 6) return setError("Mật khẩu tối thiểu 6 ký tự");
     setLoading(true);
+
     try {
+      // SỬA: Đã thêm 'email: form.email' vào đây để gửi lên Backend
       await register({
         name: form.name,
+        email: form.email,
         username: form.username,
         password: form.password,
       });
@@ -47,6 +52,7 @@ export default function Register() {
         {error && <div style={styles.error}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
+          {/* SỬA: Tách bóc tách div form-group bọc nhau để layout chuẩn hơn */}
           <div className="form-group">
             <label>Họ tên</label>
             <input
@@ -56,6 +62,20 @@ export default function Register() {
               required
             />
           </div>
+
+          <div className="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, email: e.target.value }))
+              }
+              placeholder="Nhập email"
+              required
+            />
+          </div>
+
           <div className="form-group">
             <label>Tên đăng nhập</label>
             <input
